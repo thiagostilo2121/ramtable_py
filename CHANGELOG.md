@@ -3,7 +3,7 @@
 Notable changes to RAMTable are documented in this file. The history starts
 with the project's first version.
 
-## [1.1.0dev2]
+## [1.1.0rc0]
 
 `1.1.0` accepts any `Mapping` for schemas, rows, conditions, and update
 values. The README and PyPI metadata now point to the guide, reference, and
