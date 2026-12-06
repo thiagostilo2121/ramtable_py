@@ -3,15 +3,27 @@
 Notable changes to RAMTable are documented in this file. The history starts
 with the project's first version.
 
-## [1.1.0dev0]
+## [1.1.0dev1]
 
-Opens the `1.1.0` development cycle. No public API changed.
+Opens the `1.1.0` development cycle.
+
+### Added
+
+- `Table` and `Columns` accept any `Mapping` for the schema and insert
+  defaults.
+- `Rows.insert`, `Rows.insert_many`, `Rows.remove`, `Rows.filter`,
+  `Rows.delete`, and `Rows.update` accept any `Mapping` for rows,
+  conditions, and update values. Stored rows remain plain dictionaries
+  with shallow-copy semantics.
 
 ### Documentation
 
 - A XERJ Corpus Hub contributor badge in the README, linking to the
   contributor profile.
 - The site footer now shows the 2026 copyright year.
+- Guides and the errors reference describe mapping inputs.
+- The guarantees page treats wider accepted input as a compatible change
+  when every previously documented value still works.
 
 ## [1.0.0]
 
