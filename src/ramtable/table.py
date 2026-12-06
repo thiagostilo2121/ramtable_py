@@ -1,6 +1,7 @@
 
 """Main container coordinating a table's schema and rows."""
 
+from collections.abc import Mapping
 from typing import Any
 
 from .columns import Columns
@@ -17,14 +18,14 @@ class Table:
     def __init__(
         self,
         name: str,
-        columns: dict[str, Any],
-        defaults: dict[str, Any] | None = None,
+        columns: Mapping[str, Any],
+        defaults: Mapping[str, Any] | None = None,
     ) -> None:
         """Create a table with a non-empty name and schema.
 
         Args:
             name: Descriptive table name.
-            columns: Dictionary of column names and supported annotations.
+            columns: Mapping of column names and supported annotations.
             defaults: Optional mapping of column names to values used when
                 an inserted row omits that column.
 
@@ -33,7 +34,7 @@ class Table:
                 empty, a column name is invalid, or a default names an
                 unknown column.
             TypeError: If a column annotation is unsupported, the defaults
-                are not a dictionary, or a default does not match its type.
+                are not a mapping, or a default does not match its type.
         """
         if not isinstance(name, str) or not name.strip():
             raise ValueError("Table name must be a non-empty string.")

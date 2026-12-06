@@ -12,8 +12,8 @@ def test_insert_appends_a_valid_row(empty_table):
     assert empty_table.rows.get_one(0) == {"id": 1, "name": "Ada"}
 
 
-def test_insert_rejects_a_non_dictionary_row(empty_table):
-    with pytest.raises(TypeError, match="must be a dictionary"):
+def test_insert_rejects_a_non_mapping_row(empty_table):
+    with pytest.raises(TypeError, match="must be a mapping"):
         empty_table.rows.insert([])
 
     assert len(empty_table.rows) == 0
@@ -49,8 +49,8 @@ def test_insert_rejects_rows_with_the_wrong_shape(empty_table, row):
 
 
 @pytest.mark.parametrize("row", [None, [], "id", 1])
-def test_insert_rejects_non_dictionary_rows(empty_table, row):
-    with pytest.raises(TypeError, match="dictionary"):
+def test_insert_rejects_non_mapping_rows(empty_table, row):
+    with pytest.raises(TypeError, match="mapping"):
         empty_table.rows.insert(row)
 
 
@@ -223,8 +223,8 @@ def test_remove_rejects_a_row_that_does_not_exist(people_table):
     assert len(people_table.rows) == 3
 
 
-def test_remove_rejects_a_non_dictionary_row(people_table):
-    with pytest.raises(TypeError, match="must be a dictionary"):
+def test_remove_rejects_a_non_mapping_row(people_table):
+    with pytest.raises(TypeError, match="must be a mapping"):
         people_table.rows.remove([])
 
     assert len(people_table.rows) == 3

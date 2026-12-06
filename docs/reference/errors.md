@@ -37,8 +37,8 @@ exact conditions. This page groups every exception by cause.
 | `TypeError` | Unsupported annotation. | `Columns.update()` |
 | `TypeError` | Existing value does not match. | `Columns.update()` |
 | `TypeError` | Default does not match. | `Columns.update()` |
-| `TypeError` | Defaults not a dictionary. | `Table()`, `Columns()` |
-| `TypeError` | Row not a dictionary. | `Rows.insert()`, `Rows.insert_many()`, `Rows.remove()` |
+| `TypeError` | Defaults not a mapping. | `Table()`, `Columns()` |
+| `TypeError` | Row not a mapping. | `Rows.insert()`, `Rows.insert_many()`, `Rows.remove()` |
 | `TypeError` | Value does not match type. | `Rows.insert()`, `Rows.insert_many()`, `Rows.remove()` |
 | `TypeError` | Assigned value does not match type. | `Rows.update()` |
 | `TypeError` | Invalid default. | `Table()`, `Columns()` |

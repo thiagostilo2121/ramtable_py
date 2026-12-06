@@ -123,7 +123,7 @@ def test_update_with_callable_failure_leaves_every_row_unchanged(people_table):
 
 @pytest.mark.parametrize("values", [None, [], "", 0, {}])
 def test_update_rejects_invalid_values_containers(people_table, values):
-    with pytest.raises(ValueError, match="non-empty dictionary"):
+    with pytest.raises(ValueError, match="non-empty mapping"):
         people_table.rows.update(where={"id": 1}, values=values)
 
 
@@ -137,7 +137,7 @@ def test_update_rejects_missing_value_columns(people_table):
 
 @pytest.mark.parametrize("where", [None, [], "", 0, {}])
 def test_update_rejects_invalid_condition_containers(people_table, where):
-    with pytest.raises(ValueError, match="non-empty dictionary"):
+    with pytest.raises(ValueError, match="non-empty mapping"):
         people_table.rows.update(where=where, values={"active": False})
 
 

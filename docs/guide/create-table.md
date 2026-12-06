@@ -1,8 +1,9 @@
 # Create a table
 
 RAMTable requires a non-empty name and a schema with at least one column.
-The schema is a dictionary mapping each column name to a supported class or
-type annotation:
+The schema is a mapping from each column name to a supported class or
+type annotation. Any `Mapping` works, including `dict` and read-only
+views:
 
 ```python exec="on" session="create" source="above"
 from ramtable import Table
@@ -19,7 +20,7 @@ inventory = Table(
 ```
 
 Column names must be non-empty strings with at least one non-whitespace
-character. The schema keeps the dictionary order.
+character. The schema keeps the order you supply.
 
 The optional `defaults` mapping gives values to columns that rows may omit:
 

@@ -131,7 +131,7 @@ def test_a_dictionary_condition_is_always_an_operator_specification():
 
 @pytest.mark.parametrize("where", [None, [], "", 0, {}])
 def test_filter_rejects_invalid_condition_containers(inventory_table, where):
-    with pytest.raises(ValueError, match="non-empty dictionary"):
+    with pytest.raises(ValueError, match="non-empty mapping"):
         inventory_table.rows.filter(where)
 
 

@@ -1,6 +1,7 @@
 
 """Mutable column schema and validation of schema changes."""
 
+from collections.abc import Mapping
 from copy import deepcopy
 from typing import Any
 
@@ -20,9 +21,9 @@ class Columns:
 
     def __init__(
         self,
-        columns: dict[str, Any],
+        columns: Mapping[str, Any],
         rows_storage: list[dict[str, Any]],
-        defaults: dict[str, Any] | None = None,
+        defaults: Mapping[str, Any] | None = None,
     ) -> None:
         """Create a non-empty schema associated with row storage.
 
@@ -36,12 +37,14 @@ class Columns:
             ValueError: If the schema is empty, a name is invalid, or a
                 default names an unknown column.
             TypeError: If a type annotation is unsupported, the defaults are
-                not a dictionary, or a default does not match its type.
+                not a mapping, or a default does not match its type.
         """
-        if not isinstance(columns, dict) or not columns:
-            raise ValueError("Table must have at least one column.")
+        if not isinstance(columns, Mapping) or not columns:
+            raise ValueError(
+                "Table columns must be a non-empty mapping."
+            )
 
-        self._columns = columns.copy()
+        self._columns = dict(columns)
         self._rows_storage = rows_storage
 
         for name, column_type in self._columns.items():
@@ -51,8 +54,8 @@ class Columns:
         if defaults is None:
             defaults = {}
 
-        if not isinstance(defaults, dict):
-            raise TypeError("Column defaults must be a dictionary.")
+        if not isinstance(defaults, Mapping):
+            raise TypeError("Column defaults must be a mapping.")
 
         for name, value in defaults.items():
             if name not in self._columns:

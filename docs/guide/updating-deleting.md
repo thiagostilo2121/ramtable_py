@@ -63,7 +63,7 @@ updated_count = inventory.rows.update(
 print(updated_count)
 ```
 
-- `where` and `values` must be non-empty dictionaries naming existing
+- `where` and `values` must be non-empty mappings naming existing
   columns.
 - RAMTable validates each value in `values` against its column's declared
   type.
