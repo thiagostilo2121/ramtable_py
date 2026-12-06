@@ -33,8 +33,10 @@ The following are also supported:
 - `Any`: accepts any value.
 - `None`: accepts only the `None` object.
 - `type[T]`: accepts class objects that are subclasses of `T`.
+- `type[Any]`: accepts any class object, including `object`.
 
-For `type[T]`, `T` must be a class suitable for `isinstance`/`issubclass`.
+For `type[T]`, `T` must be a class suitable for `isinstance`/`issubclass`,
+except when `T` is `Any`.
 
 ### Unions
 
@@ -146,12 +148,17 @@ mean RAMTable implements its semantics.
   types.
 - **`Table(..., defaults)`**: validates each insert default against its
   column type at creation. It rejects defaults for unknown columns and
-  raises `TypeError` for defaults it cannot deep-copy.
+  raises `TypeError` for defaults it cannot deep-copy. A copied default is
+  validated again before it is stored.
 - **`Columns.add(name, type, fill_value, *, default)`**: validates
-  `fill_value` and `default` when provided. A fill value is required when
-  rows already exist. The default applies to future inserts.
+  `fill_value` and `default` when provided. It validates the copies again
+  after deep-copying them. A fill value is required when rows already
+  exist. The default applies to future inserts.
 - **`Columns.set_default(name, value)`**: validates the value against the
-  column type and stores a deep copy. It replaces any existing default.
+  column type and stores a deep copy. It validates the copy again and
+  replaces any existing default only after both checks pass.
+- **`Columns.get_default(name)` and `Columns.get_defaults()`**: validate
+  each deep copy before returning it.
 - **`Columns.update(name, new_type)`**: checks that every existing value
   in the column and its insert default, if any, match the new type before
   changing the schema.
