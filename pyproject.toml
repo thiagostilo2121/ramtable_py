@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ramtable"
-version = "1.0.0"
+version = "1.1.0"
 description = "A lightweight in-memory table library for Python."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -30,6 +30,13 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Typing :: Typed",
 ]
+
+[project.urls]
+Homepage = "https://thiagostilo2121.github.io/ramtable_py/"
+Documentation = "https://thiagostilo2121.github.io/ramtable_py/guide/"
+Repository = "https://github.com/thiagostilo2121/ramtable_py"
+Changelog = "https://thiagostilo2121.github.io/ramtable_py/project/changelog/"
+Issues = "https://github.com/thiagostilo2121/ramtable_py/issues"
 
 [project.optional-dependencies]
 dev = [

@@ -47,7 +47,7 @@ in_stock = inventory.rows.filter({"active": True})
 print(in_stock)
 ```
 
-For anything beyond equality, map the column to a dictionary of operators:
+For anything beyond equality, map the column to a mapping of operators:
 
 ```python exec="on" session="filter" source="above" result="text"
 low_stock = inventory.rows.filter({"quantity": {"<": 5}})
@@ -96,8 +96,8 @@ three_char_codes = inventory.rows.filter(
 print([row["code"] for row in three_char_codes])
 ```
 
-Because a dictionary condition is always treated as an operator
-specification, compare a column that stores dictionaries with the `==`
-operator: `{"metadata": {"==": {"origin": "import"}}}`.
+RAMTable reads a mapping condition as an operator specification. Compare
+a column that stores mappings with the `==` operator:
+`{"metadata": {"==": {"origin": "import"}}}`.
 
 Next: [update and delete rows](updating-deleting.md).

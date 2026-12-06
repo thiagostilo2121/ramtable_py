@@ -74,8 +74,8 @@ def test_empty_defaults_keep_every_column_required():
         table.rows.insert({})
 
 
-def test_defaults_must_be_a_dictionary():
-    with pytest.raises(TypeError, match="must be a dictionary"):
+def test_defaults_must_be_a_mapping():
+    with pytest.raises(TypeError, match="must be a mapping"):
         Table("items", {"id": int}, defaults=[])
 
 

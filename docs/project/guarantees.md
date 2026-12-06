@@ -24,8 +24,9 @@ contract.
 Every documented public call keeps its parameter names, order, defaults,
 keyword-only markers, and return type. A compatible addition, such as a new
 method or a new optional parameter with a default, can arrive in a minor
-release. Removing a parameter, renaming it, making it required, or changing
-its type is a breaking change.
+release. Removing a parameter, renaming it, making it required, or narrowing
+its accepted type is a breaking change. A change that widens accepted input
+is compatible when every value the earlier release documented still works.
 
 ### Error taxonomy
 
@@ -41,9 +42,9 @@ operation continues to work.
 
 Row copies and container copies keep the documented behavior:
 
-- `insert` and `insert_many` store shallow copies of each row dictionary.
-  Reads and `pop` return shallow copies. Mutable values inside the dictionary
-  keep their identity.
+- `insert` and `insert_many` accept any mapping and store a shallow copy as
+  a plain dictionary. Reads and `pop` return shallow dictionary copies.
+  Mutable values inside the row keep their identity.
 - `Columns.add(fill_value=...)` deep-copies the fill value for each existing
   row.
 - Insert defaults are deep-copied when set, once per row that omits the

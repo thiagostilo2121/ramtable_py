@@ -1,7 +1,7 @@
 
 """Row insertion, retrieval, filtering, update, and removal operations."""
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from typing import Any
 
 from .columns import Columns
@@ -45,16 +45,16 @@ class Rows:
         self._columns = columns
         self._storage = storage
 
-    def _validate(self, row: dict[str, Any]) -> None:
+    def _validate(self, row: Mapping[str, Any]) -> None:
         """Validate that a row has exactly the required columns and types.
 
         Raises:
-            TypeError: If ``row`` is not a dictionary or a value does not
+            TypeError: If ``row`` is not a mapping or a value does not
                 match its declared type.
             ValueError: If columns are missing or undeclared.
         """
-        if not isinstance(row, dict):
-            raise TypeError("Row must be a dictionary.")
+        if not isinstance(row, Mapping):
+            raise TypeError("Row must be a mapping.")
 
         schema = self._columns.get_all()
 
@@ -81,7 +81,7 @@ class Rows:
                     f"received {type(row[column]).__name__}."
                 )
 
-    def _filter(self, where: dict[str, Any]) -> list[dict[str, Any]]:
+    def _filter(self, where: Mapping[str, Any]) -> list[dict[str, Any]]:
         """Return the stored rows that satisfy every condition in ``where``.
 
         This is the shared engine behind ``filter``, ``delete``, and
@@ -89,7 +89,7 @@ class Rows:
         of:
 
         * a plain value, matched with ``==``;
-        * a dictionary of operators whose operands must all match;
+        * a mapping of operators whose operands must all match;
         * a callable that receives the cell value and returns a truthy
           result when the row matches.
 
@@ -101,22 +101,23 @@ class Rows:
         exposing them outside the class.
 
         Raises:
-            ValueError: If ``where`` is not a non-empty dictionary, names a
+            ValueError: If ``where`` is not a non-empty mapping, names a
                 column that does not exist, or uses an unknown operator.
         """
 
-        if not isinstance(where, dict) or not where:
+        if not isinstance(where, Mapping) or not where:
             raise ValueError(
-                "Filter conditions must be a non-empty dictionary."
+                "Filter conditions must be a non-empty mapping."
             )
 
+        where = dict(where)
         schema = self._columns.get_all()
 
         for column, condition in where.items():
             if column not in schema:
                 raise ValueError(f"Column '{column}' does not exist.")
 
-            if isinstance(condition, dict):
+            if isinstance(condition, Mapping):
                 if not condition:
                     raise ValueError(
                         f"Filter for column '{column}' must not be empty."
@@ -131,7 +132,7 @@ class Rows:
                         )
 
         def matches(value: Any, condition: Any) -> bool:
-            if isinstance(condition, dict):
+            if isinstance(condition, Mapping):
                 return all(
                     _FILTER_OPERATORS[operator](value, operand)
                     for operator, operand in condition.items()
@@ -151,7 +152,7 @@ class Rows:
             )
         ]
 
-    def _prepare(self, row: dict[str, Any]) -> dict[str, Any]:
+    def _prepare(self, row: Mapping[str, Any]) -> dict[str, Any]:
         """Return a validated copy of ``row`` with defaults applied.
 
         Raises:
@@ -160,10 +161,10 @@ class Rows:
                 after insert defaults are applied.
         """
 
-        if not isinstance(row, dict):
-            raise TypeError("Row must be a dictionary.")
+        if not isinstance(row, Mapping):
+            raise TypeError("Row must be a mapping.")
 
-        completed = row.copy()
+        completed = dict(row)
         provided = set(completed)
 
         for name, value in self._columns._insert_defaults(provided).items():
@@ -172,7 +173,7 @@ class Rows:
         self._validate(completed)
         return completed
 
-    def insert(self, row: dict[str, Any]) -> None:
+    def insert(self, row: Mapping[str, Any]) -> None:
         """Validate and append a shallow copy of ``row``.
 
         Columns omitted from ``row`` are filled from the table's insert
@@ -188,7 +189,10 @@ class Rows:
 
         self._storage.append(self._prepare(row))
 
-    def insert_many(self, rows: Iterable[dict[str, Any]]) -> int:
+    def insert_many(
+        self,
+        rows: Iterable[Mapping[str, Any]],
+    ) -> int:
         """Validate and append every row in ``rows`` as one operation.
 
         Columns omitted from a row are filled from the table's insert
@@ -196,7 +200,7 @@ class Rows:
         any row is stored, so a failure leaves the table unchanged.
 
         Args:
-            rows: Iterable of row dictionaries.
+            rows: Iterable of row mappings.
 
         Returns:
             Number of inserted rows; zero when ``rows`` is empty.
@@ -240,7 +244,7 @@ class Rows:
 
         return removed.copy()
 
-    def remove(self, row: dict[str, Any]) -> None:
+    def remove(self, row: Mapping[str, Any]) -> None:
         """Remove the first row equal to ``row`` after validating its shape.
 
         Raises:
@@ -251,26 +255,26 @@ class Rows:
         self._validate(row)
 
         try:
-            self._storage.remove(row)
+            self._storage.remove(dict(row))
         except ValueError:
             raise ValueError(
                 "Row does not exist in this table."
             ) from None
 
-    def delete(self, where: dict[str, Any]) -> int:
+    def delete(self, where: Mapping[str, Any]) -> int:
         """Delete every row that matches ``where``.
 
         Conditions use the same format as ``filter`` and ``update``.
         To remove one specific row by its full content, use ``remove``.
 
         Args:
-            where: Non-empty dictionary mapping column names to conditions.
+            where: Non-empty mapping of column names to conditions.
 
         Returns:
             Number of deleted rows; may be zero.
 
         Raises:
-            ValueError: If ``where`` is not a non-empty dictionary, names a
+            ValueError: If ``where`` is not a non-empty mapping, names a
                 column that does not exist, or uses an unknown operator.
         """
 
@@ -287,12 +291,12 @@ class Rows:
 
     def update(
         self,
-        where: dict[str, Any],
-        values: dict[str, Any],
+        where: Mapping[str, Any],
+        values: Mapping[str, Any],
     ) -> int:
         """Update fields in every row that satisfies ``where``.
 
-        Both ``where`` and ``values`` must be non-empty dictionaries containing
+        Both ``where`` and ``values`` must be non-empty mappings containing
         existing column names. Conditions use the same flexible format as
         ``filter``; new values are validated against the schema, but
         condition values are not. The entire request is validated before any
@@ -307,14 +311,16 @@ class Rows:
 
         Raises:
             TypeError: If an assigned value does not match its column type.
-            ValueError: If either argument is empty or not a dictionary, or
+            ValueError: If either argument is empty or not a mapping, or
                 if a non-existent column or filter operator is named.
         """
 
-        if not isinstance(values, dict) or not values:
+        if not isinstance(values, Mapping) or not values:
             raise ValueError(
-                "Update values must be a non-empty dictionary."
+                "Update values must be a non-empty mapping."
             )
+
+        values = dict(values)
 
         schema = self._columns.get_all()
 
@@ -342,35 +348,35 @@ class Rows:
 
         return len(matching_rows)
 
-    def filter(self, where: dict[str, Any]) -> list[dict[str, Any]]:
+    def filter(self, where: Mapping[str, Any]) -> list[dict[str, Any]]:
         """Return shallow copies of the rows that match ``where``.
 
         Conditions use the same format as ``update`` and ``delete``.
         Each key is an existing column name and each condition is one of:
 
         * a plain value, matched with ``==``;
-        * a dictionary of operators whose operands must all match;
+        * a mapping of operators whose operands must all match;
         * a callable that receives the cell value and returns a truthy
           result when the row matches.
 
         Supported operators are ``==``, ``!=``, ``>``, ``>=``, ``<``,
         ``<=``, ``in``, ``not_in``, ``contains``, ``startswith``, and
-        ``endswith``. All conditions are combined with ``and``. A dictionary
+        ``endswith``. All conditions are combined with ``and``. A mapping
         condition is always read as operator specifications, so compare a
-        column against a dictionary value with ``{"==": value}``.
+        column against a mapping value with ``{"==": value}``.
 
         Condition values are not checked against the declared column types;
         Python comparisons apply and may raise ``TypeError`` for incompatible
         operands. Rows are returned in storage order.
 
         Args:
-            where: Non-empty dictionary mapping column names to conditions.
+            where: Non-empty mapping of column names to conditions.
 
         Returns:
             New list of shallow row copies; empty when nothing matches.
 
         Raises:
-            ValueError: If ``where`` is not a non-empty dictionary, names a
+            ValueError: If ``where`` is not a non-empty mapping, names a
                 column that does not exist, or uses an unknown operator.
         """
 
