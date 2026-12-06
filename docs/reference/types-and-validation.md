@@ -130,7 +130,7 @@ mean RAMTable implements its semantics.
 
 ## When RAMTable validates values
 
-- **`Rows.insert(row)`**: checks that the object is a dictionary, fills
+- **`Rows.insert(row)`**: checks that the object is a mapping, fills
   omitted columns that have an insert default, then checks that the
   resulting keys exactly match the schema and that each value matches its
   column's annotation. RAMTable validates insert defaults when you set them.

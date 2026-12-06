@@ -78,7 +78,7 @@ generated class pages:
   failure.
 - `Rows._prepare(row)`: returns a validated copy of a row with insert
   defaults applied. Shared by `insert` and `insert_many`.
-- `Rows._filter(where)`: validates a condition dictionary and returns the
+- `Rows._filter(where)`: validates a condition mapping and returns the
   stored rows that match it. Shared by `filter`, `delete`, and `update`;
   returned rows are internal references, not copies.
 - `Columns._insert_defaults(provided)`: returns deep copies of the insert

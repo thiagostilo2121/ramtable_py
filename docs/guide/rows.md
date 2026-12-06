@@ -18,8 +18,9 @@ inventory = Table(
 
 ## Insert rows
 
-A row is a dictionary with the declared columns, except those with an insert
-default. RAMTable checks values before insertion:
+A row is a mapping with the declared columns, except those with an insert
+default. Any `Mapping` works; RAMTable stores a plain `dict`. It checks
+values before insertion:
 
 ```python exec="on" session="rows" source="above" result="text"
 inventory.rows.insert(
@@ -50,7 +51,7 @@ print(len(inventory.rows))
   raises `ValueError`.
 - A value that does not match its column's declared type raises `TypeError`.
   An explicit value is never replaced by a default, even if it is `None`.
-- The table stores a shallow copy of the dictionary you pass in.
+- The table stores a shallow copy of the mapping you pass in.
 - Values need not be unique, and no column acts as a primary key.
 
 To insert several rows with one call, use `insert_many()`:
@@ -67,7 +68,7 @@ inserted = restock.rows.insert_many(
 print(inserted)
 ```
 
-`insert_many()` accepts any iterable of dictionaries and returns how many
+`insert_many()` accepts any iterable of mappings and returns how many
 rows it inserted. It validates every row before storing any of them, so a
 bad row leaves the table unchanged. Insert defaults apply to each row, with
 a separate deep copy per row.
@@ -139,7 +140,7 @@ row["tags"].append("changed")
 print(notes.rows.get_one(0)["tags"])
 ```
 
-After you insert or read a row, your dictionary is independent of the stored
+After you insert or read a row, your mapping is independent of the stored
 one, but both point to the same `tags` list. A mutation through either
 reference shows up in both. Watch this when you store lists, dictionaries,
 or other mutable values in cells.
