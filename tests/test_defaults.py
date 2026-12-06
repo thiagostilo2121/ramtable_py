@@ -118,6 +118,70 @@ def test_non_copyable_default_raises_a_clear_type_error():
     assert isinstance(error.value.__cause__, TypeError)
 
 
+class _DefaultCorruptsOnCopy:
+    def __deepcopy__(self, memo):
+        return "corrupted"
+
+
+class _DefaultCorruptsOnSecondCopy:
+    def __init__(self):
+        self.copies = 0
+
+    def __deepcopy__(self, memo):
+        self.copies += 1
+        return self if self.copies == 1 else "corrupted"
+
+
+def test_table_rejects_default_corrupted_by_deepcopy():
+    with pytest.raises(TypeError, match="Copy of default value"):
+        Table(
+            "items",
+            {"value": _DefaultCorruptsOnCopy},
+            defaults={"value": _DefaultCorruptsOnCopy()},
+        )
+
+
+def test_add_column_rejects_default_corrupted_by_deepcopy():
+    table = Table("items", {"id": int})
+
+    with pytest.raises(TypeError, match="Copy of default value"):
+        table.columns.add(
+            "value",
+            _DefaultCorruptsOnCopy,
+            default=_DefaultCorruptsOnCopy(),
+        )
+
+    assert table.columns.get_all() == {"id": int}
+    with pytest.raises(ValueError, match="does not exist"):
+        table.columns.get_default("value")
+
+
+def test_set_default_rejects_value_corrupted_by_deepcopy():
+    table = Table("items", {"value": _DefaultCorruptsOnCopy})
+
+    with pytest.raises(TypeError, match="Copy of default value"):
+        table.columns.set_default("value", _DefaultCorruptsOnCopy())
+
+    with pytest.raises(ValueError, match="does not have a default"):
+        table.columns.get_default("value")
+
+
+def test_get_default_rejects_copy_that_no_longer_matches_the_type():
+    table = Table("items", {"value": _DefaultCorruptsOnSecondCopy})
+    table.columns.set_default("value", _DefaultCorruptsOnSecondCopy())
+
+    with pytest.raises(TypeError, match="Copy of default value"):
+        table.columns.get_default("value")
+
+
+def test_get_defaults_rejects_copy_that_no_longer_matches_the_type():
+    table = Table("items", {"value": _DefaultCorruptsOnSecondCopy})
+    table.columns.set_default("value", _DefaultCorruptsOnSecondCopy())
+
+    with pytest.raises(TypeError, match="Copy of default value"):
+        table.columns.get_defaults()
+
+
 def test_none_is_a_valid_default_for_optional_types():
     table = Table(
         "items",

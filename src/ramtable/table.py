@@ -34,7 +34,8 @@ class Table:
                 empty, a column name is invalid, or a default names an
                 unknown column.
             TypeError: If a column annotation is unsupported, the defaults
-                are not a mapping, or a default does not match its type.
+                are not a mapping, a default does not match its type, or a
+                copy of a default cannot be made or no longer matches.
         """
         if not isinstance(name, str) or not name.strip():
             raise ValueError("Table name must be a non-empty string.")
