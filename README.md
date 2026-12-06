@@ -4,26 +4,27 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 [![PyPI](https://img.shields.io/pypi/v/ramtable)](https://pypi.org/project/ramtable/)
 [![TestPyPI](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Ftest.pypi.org%2Fpypi%2Framtable%2Fjson&label=TestPyPI&query=%24.info.version&color=blue)](https://test.pypi.org/project/ramtable/)
+[![Tests](https://github.com/thiagostilo2121/ramtable_py/actions/workflows/tests.yml/badge.svg?branch=dev)](https://github.com/thiagostilo2121/ramtable_py/actions/workflows/tests.yml)
 [![XERJ Corpus Hub contributor](https://hub.xerj.org/contributors/thiagostilo2121/badge.svg)](https://hub.xerj.org/contributors/thiagostilo2121)
 
-RAMTable stores typed tables in memory for data that lives as long as the
-program. You declare a schema, and the table validates every row.
-
-The library has no runtime dependencies. Data stays in memory and disappears
-when the process ends. RAMTable executes no SQL and writes nothing to disk.
+**Typed in-memory tables for Python.** Declare a schema, and RAMTable
+validates every row. It has no runtime dependencies. Data stays in memory:
+no SQL, no disk, no server.
 
 ## Installation
 
-Use Python 3.11 or later. Install the latest stable release from PyPI:
+RAMTable requires Python 3.11 or later. Install the stable release:
 
 ```bash
 python -m pip install ramtable
 ```
 
-Pre-releases live on TestPyPI. The documentation covers that index, local
-checkouts, and editable installs.
+Pre-releases live on TestPyPI. The [installation guide] covers that index
+and local checkouts.
 
-## Example
+[installation guide]: https://thiagostilo2121.github.io/ramtable_py/guide/installation/
+
+## Quick start
 
 ```python
 from ramtable import Table
@@ -46,7 +47,14 @@ print([row["name"] for row in older])
 
 ## Documentation
 
-Full documentation, including the user guide, API reference, and release
-notes: <https://thiagostilo2121.github.io/ramtable_py/>
+| Start here | Look up |
+| --- | --- |
+| [User guide](https://thiagostilo2121.github.io/ramtable_py/guide/) | [API reference](https://thiagostilo2121.github.io/ramtable_py/reference/) |
+| [Errors](https://thiagostilo2121.github.io/ramtable_py/reference/errors/) | [Types and validation](https://thiagostilo2121.github.io/ramtable_py/reference/types-and-validation/) |
+| [Releases](https://thiagostilo2121.github.io/ramtable_py/project/releases/) | [Changelog](https://thiagostilo2121.github.io/ramtable_py/project/changelog/) |
 
-RAMTable uses the MIT License. See [LICENSE](LICENSE) for the terms.
+## Project
+
+- [Contributing](https://thiagostilo2121.github.io/ramtable_py/project/contributing/)
+- [Development](https://thiagostilo2121.github.io/ramtable_py/project/development/)
+- [MIT License](https://github.com/thiagostilo2121/ramtable_py/blob/main/LICENSE)

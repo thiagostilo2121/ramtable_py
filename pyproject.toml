@@ -31,6 +31,13 @@ classifiers = [
     "Typing :: Typed",
 ]
 
+[project.urls]
+Homepage = "https://thiagostilo2121.github.io/ramtable_py/"
+Documentation = "https://thiagostilo2121.github.io/ramtable_py/guide/"
+Repository = "https://github.com/thiagostilo2121/ramtable_py"
+Changelog = "https://thiagostilo2121.github.io/ramtable_py/project/changelog/"
+Issues = "https://github.com/thiagostilo2121/ramtable_py/issues"
+
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",

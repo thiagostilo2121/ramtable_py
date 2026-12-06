@@ -24,6 +24,10 @@ Opens the `1.1.0` development cycle.
 - Guides and the errors reference describe mapping inputs.
 - The guarantees page treats wider accepted input as a compatible change
   when every previously documented value still works.
+- The README adds a CI badge and direct links to the guide, reference,
+  releases, changelog, and project pages.
+- PyPI metadata links the documentation, repository, changelog, and issue
+  tracker.
 
 ## [1.0.0]
 
