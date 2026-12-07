@@ -3,17 +3,7 @@
 The examples on this page use one `inventory` table:
 
 ```python exec="on" session="rows" source="above"
-from ramtable import Table
-
-inventory = Table(
-    name="inventory",
-    columns={
-        "code": str,
-        "description": str,
-        "quantity": int,
-        "active": bool,
-    },
-)
+--8<-- "examples/inventory.py"
 ```
 
 ## Insert rows

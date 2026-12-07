@@ -3,6 +3,36 @@
 Notable changes to RAMTable are documented in this file. The history starts
 with the project's first version.
 
+## [1.1.1]
+
+`1.1.1` fixes `type[Any]` matching, revalidates deep copies before
+storing or returning them, and reorganizes the documentation site.
+
+### Fixed
+
+- `TypeValidator.matches_type` accepts any class object for `type[Any]`,
+  matching `is_supported_type` and the documented `type[T]` behavior.
+- `Table` defaults and `Columns.add`, `Columns.set_default`,
+  `Columns.get_default`, and `Columns.get_defaults` validate deep copies
+  before storing or returning them. If a custom `__deepcopy__` returns a
+  value that does not match the column type, RAMTable raises `TypeError`.
+
+### Documentation
+
+- The validation reference describes `type[Any]` and copy revalidation.
+- The errors reference lists the copied-value failure conditions.
+- The reference overview keeps the public API, return values, and package
+  version. Contributor notes on internal helpers moved to the development
+  page.
+- The user guide describes where RAMTable fits next to lists, dictionaries,
+  and SQL databases. The home page links to that comparison.
+- The guide links to the errors reference for exception details.
+- The guide builds its examples from shared inventory snippets.
+- The development page covers setup and local checks; the releases page
+  covers versioning, builds, and publication.
+- The types reference keeps annotation rules and links to API and error pages
+  for per-method validation.
+
 ## [1.1.0]
 
 `1.1.0` accepts any `Mapping` for schemas, rows, conditions, and update

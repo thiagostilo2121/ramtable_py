@@ -2,14 +2,8 @@
 
 RAMTable checks annotations when you create or change a schema. It checks
 values when you insert or update rows. The checks run at runtime, and
-RAMTable never converts data.
-
-## Contents
-
-- [Supported annotations](#supported-annotations)
-- [Checking annotation support](#checking-annotation-support)
-- [When RAMTable validates values](#when-ramtable-validates-values)
-- [Validation failures](#validation-failures)
+RAMTable never converts data. Each API page lists the checks for its methods;
+the [errors reference](errors.md) maps failures to exceptions.
 
 ## Supported annotations
 
@@ -33,8 +27,10 @@ The following are also supported:
 - `Any`: accepts any value.
 - `None`: accepts only the `None` object.
 - `type[T]`: accepts class objects that are subclasses of `T`.
+- `type[Any]`: accepts any class object, including `object`.
 
-For `type[T]`, `T` must be a class suitable for `isinstance`/`issubclass`.
+For `type[T]`, `T` must be a class suitable for `isinstance`/`issubclass`,
+except when `T` is `Any`.
 
 ### Unions
 
@@ -128,43 +124,4 @@ type raises `TypeError`.
 The annotation form matters. A type existing in the `typing` module does not
 mean RAMTable implements its semantics.
 
-## When RAMTable validates values
 
-- **`Rows.insert(row)`**: checks that the object is a mapping, fills
-  omitted columns that have an insert default, then checks that the
-  resulting keys exactly match the schema and that each value matches its
-  column's annotation. RAMTable validates insert defaults when you set them.
-- **`Rows.insert_many(rows)`**: applies the same checks to every row in the
-  iterable before storing any of them. A failure leaves the table unchanged.
-- **`Rows.remove(row)`**: performs the same validation before looking for
-  an equal row.
-- **`Rows.update(where, values)`**: checks condition columns and operators,
-  and validates assigned values. Python evaluates condition values directly;
-  it does not check them against the declared types.
-- **`Rows.filter(where)` and `Rows.delete(where)`**: check condition
-  columns and operators. They do not check condition values against column
-  types.
-- **`Table(..., defaults)`**: validates each insert default against its
-  column type at creation. It rejects defaults for unknown columns and
-  raises `TypeError` for defaults it cannot deep-copy.
-- **`Columns.add(name, type, fill_value, *, default)`**: validates
-  `fill_value` and `default` when provided. A fill value is required when
-  rows already exist. The default applies to future inserts.
-- **`Columns.set_default(name, value)`**: validates the value against the
-  column type and stores a deep copy. It replaces any existing default.
-- **`Columns.update(name, new_type)`**: checks that every existing value
-  in the column and its insert default, if any, match the new type before
-  changing the schema.
-
-RAMTable never converts values. Inserting `"5"` into an `int` column raises
-`TypeError`.
-
-## Validation failures
-
-RAMTable raises `TypeError` when a value or annotation fails validation,
-and `ValueError` when a request names a missing column, uses an empty
-argument, or supplies a row with the wrong columns. `IndexError` marks a
-row index outside the table.
-
-The [errors reference](errors.md) maps each exception to its causes and
-the methods that raise it.

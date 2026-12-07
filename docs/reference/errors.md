@@ -44,6 +44,10 @@ exact conditions. This page groups every exception by cause.
 | `TypeError` | Invalid default. | `Table()`, `Columns()` |
 | `TypeError` | Invalid fill value or default. | `Columns.add()` |
 | `TypeError` | Invalid default. | `Columns.set_default()` |
+| `TypeError` | Copied fill value does not match. | `Columns.add()` |
+| `TypeError` | Copied default does not match. | `Table()`, `Columns()` |
+| `TypeError` | Copied default does not match. | `Columns.add()`, `Columns.set_default()` |
+| `TypeError` | Copied default does not match. | `Columns.get_default()`, `Columns.get_defaults()` |
 | `TypeError` | Cannot deep-copy value or default. | `Table()`, `Columns()` |
 | `TypeError` | Cannot deep-copy value or default. | `Columns.add()` |
 | `TypeError` | Cannot deep-copy value or default. | `Columns.set_default()` |

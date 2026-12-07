@@ -20,6 +20,30 @@ exceptions, see the [API reference](../reference/index.md).
 - [Change the schema](schema.md): add, remove, and retype columns, and
   inspect the current schema.
 
+## Where it fits
+
+Use RAMTable when a plain `list` or `dict` lacks structure and a persistent
+database is more than you need:
+
+| Capability | Plain `list` / `dict` | RAMTable | SQL database |
+|---|:---:|:---:|:---:|
+| Schema with declared types | No | Yes | Yes |
+| Rows validated on write | No | Yes | Yes |
+| Schema changes with data present | manual | Yes | Yes |
+| Query language, indexes, constraints | No | No | Yes |
+| Survives process exit | No | No | Yes |
+| Setup | none | none | server or files |
+
+Typical uses include intermediate results of a multi-step process, temporary
+records staged during a calculation or import, the working set of a
+long-running task, and prototypes that want typed rows before a database
+exists.
+
+For simple collections, use a list or dictionary. If data must survive
+restarts, be shared between processes, or be queried with SQL, use a
+persistence layer. For analysis and vectorized operations, use a data-frame
+library.
+
 ## Scope and limitations
 
 RAMTable is a local in-memory container:
@@ -36,13 +60,6 @@ RAMTable is a local in-memory container:
 Use it when the data lives as long as the program and the schema and row
 operations give you enough structure.
 
-## Errors
-
-RAMTable raises standard Python exceptions with descriptive messages.
-`ValueError` covers invalid names, arguments, row structure, unknown
-columns, and unknown operators. `TypeError` covers unsupported annotations,
-values that do not match their column type, copy failures, and invalid
-indexes. `IndexError` covers row indexes outside the table.
-
-The [errors reference](../reference/errors.md) lists every cause and the
-methods that raise it.
+RAMTable raises standard Python exceptions with descriptive messages. The
+[errors reference](../reference/errors.md) lists every cause and the methods
+that raise it.
