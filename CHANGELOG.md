@@ -3,7 +3,7 @@
 Notable changes to RAMTable are documented in this file. The history starts
 with the project's first version.
 
-## [1.1.1rc0]
+## [1.1.1]
 
 `1.1.1` fixes `type[Any]` matching, revalidates deep copies before
 storing or returning them, and reorganizes the documentation site.
