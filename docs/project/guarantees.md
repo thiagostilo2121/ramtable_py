@@ -14,7 +14,7 @@ The public API covers:
 - the names in the `ramtable` package root and the documented import paths.
 
 Private names, names that start with an underscore, and helpers listed under
-[Internal helpers](../reference/index.md#internal-helpers) stay outside the
+[Internal helpers](development.md#internal-helpers) stay outside the
 contract.
 
 ## What 1.0 freezes
