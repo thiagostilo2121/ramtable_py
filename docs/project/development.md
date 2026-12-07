@@ -1,17 +1,15 @@
-# Development and releases
+# Development
 
-Repository layout, local workflow, and release steps. Nothing here changes
-the RAMTable API.
+Repository layout, local workflow, and documentation build. The
+[releases page](releases.md) covers versioning and publication. Nothing here
+changes the RAMTable API.
 
 ## Contents
 
 - [Project layout](#project-layout)
 - [Set up a local environment](#set-up-a-local-environment)
 - [Build the documentation](#build-the-documentation)
-- [Documentation deployment](#documentation-deployment)
-- [Build distributions](#build-distributions)
-- [Versioning](#versioning)
-- [Preparing a release](#preparing-a-release)
+- [Internal helpers](#internal-helpers)
 - [Project status](#project-status)
 
 ## Project layout
@@ -69,6 +67,8 @@ the RAMTable API.
 │   ├── check_built_site.py
 │   └── generate_release_metadata.py
 ├── examples/
+│   ├── inventory.py
+│   ├── inventory_populated.py
 │   └── quick_start.py
 ├── tests/
 │   ├── conftest.py
@@ -92,6 +92,10 @@ the RAMTable API.
 - `scripts/generate_release_metadata.py`: reads the declared versions from
   Git, queries PyPI and TestPyPI, and writes the generated files for the
   releases page. The outputs are ignored by Git and recreated on every build.
+- `examples/inventory.py`: the empty inventory table used by the rows guide.
+  The documentation build includes and executes it.
+- `examples/inventory_populated.py`: the inventory table with sample rows used
+  by the filtering and update guides.
 - `examples/quick_start.py`: the quick start shown on the site home page. The
   documentation build executes it, and continuous integration runs it against
   the built wheel.
@@ -179,65 +183,29 @@ requests to `main` and deploys from `main`; a notifier rebuilds the site when
 `dev` or `test_pypi` changes `pyproject.toml`. Run the tests before
 releasing.
 
-## Documentation deployment
+## Internal helpers
 
-GitHub Pages serves the site from the `docs.yml` workflow. Set the Pages
-source to GitHub Actions in the repository settings. The workflow deploys
-only from `main`, and pull requests to `main` build without deploying.
+Implementation details outside the stable API. They are not part of the
+generated class pages:
 
-The daily schedule refreshes release metadata. `docs-notify.yml` dispatches
-a build from `main` when `dev` or `test_pypi` changes `pyproject.toml`. It
-does not check out or run code from those branches. The first deploy needs
-`zensical.toml` and `docs/` on `main`, so promote the documentation before
-you change the Pages source. Require the Docs check in the `main` branch
-protection rules so a broken build cannot merge.
-
-## Build distributions
-
-The build backend declared in `pyproject.toml` is Hatchling. With `build`
-installed, build a wheel and source distribution from the repository root:
-
-```bash
-python -m build
-```
-
-The build writes artifacts to `dist/`. Check that the wheel contains the
-`ramtable` package and that its metadata reports the intended version.
-
-## Versioning
-
-`pyproject.toml` `project.version` is the only source of truth. The
-[releases page](releases.md) documents the version forms, publication
-targets, and current branch versions.
-
-The installed package exposes the version as `ramtable.__version__` through
-its distribution metadata. The README uses a dynamic PyPI badge.
-`CHANGELOG.md` records releases and is the only other file with version
-numbers.
-
-## Preparing a release
-
-1. On `dev`, update `project.version` in `pyproject.toml`. This is the only
-   place where the current version is defined. Add the corresponding
-   section to `CHANGELOG.md`.
-2. Check that the README and documentation describe current behavior. The
-   README must not contain a hardcoded version.
-3. Run the example, the test suite, and the build checks.
-4. Build and inspect the wheel and source distribution.
-5. Open a pull request from `dev` to `test_pypi`. The pull request validates
-   and builds the distributions without publishing. Merging it publishes the
-   validated artifact to TestPyPI.
-6. Test the release candidate. To publish the final stable version, set the
-   stable `X.Y.Z` version on `dev`, open another pull request to
-   `test_pypi`, and merge it so the stable artifact is also tested on
-   TestPyPI.
-7. Open a pull request from `test_pypi` to `main`. Merging it publishes the
-   validated artifact to PyPI.
-
-Publication uses PyPI Trusted Publishing with GitHub Actions OIDC. It needs
-no API tokens or repository secrets; you configure the publisher and
-environment on PyPI and TestPyPI. See the workflow files in
-`.github/workflows/` for the exact behavior.
+- `Columns._MISSING`: sentinel for an omitted `fill_value` or `default` in
+  `Columns.add`. It is internal and not part of the public API; passing it
+  directly is not supported.
+- `Columns._validate_name(name)`: checks that a name is a non-empty string
+  containing non-whitespace characters; raises `ValueError` otherwise.
+- `Columns._validate_type(column_type)`: checks an annotation with
+  `TypeValidator`; raises `TypeError` if unsupported.
+- `Rows._validate(row)`: checks the object type, the exact set of columns,
+  and each value; raises `TypeError` or `ValueError` depending on the
+  failure.
+- `Rows._prepare(row)`: returns a validated copy of a row with insert
+  defaults applied. Shared by `insert` and `insert_many`.
+- `Rows._filter(where)`: validates a condition mapping and returns the
+  stored rows that match it. Shared by `filter`, `delete`, and `update`;
+  returned rows are internal references, not copies.
+- `Columns._insert_defaults(provided)`: returns deep copies of the insert
+  defaults for columns not listed in `provided`. `Rows.insert` and
+  `Rows.insert_many` pass the columns already present in the row.
 
 ## Project status
 

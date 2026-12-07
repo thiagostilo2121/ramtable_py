@@ -63,6 +63,7 @@ from ramtable.types import TypeValidator
         Tuple[int, ...],
         dict[()],
         type[int],
+        type[Any],
     ],
 )
 def test_supported_annotation_forms(annotation):
@@ -235,6 +236,14 @@ def test_unparameterized_containers_ignore_element_types():
 def test_empty_tuple_annotation_matches_only_the_empty_tuple():
     assert TypeValidator.matches_type((), tuple[()]) is True
     assert TypeValidator.matches_type((1,), tuple[()]) is False
+
+
+def test_type_any_matches_any_class():
+    assert TypeValidator.matches_type(int, type[Any]) is True
+    assert TypeValidator.matches_type(str, type[Any]) is True
+    assert TypeValidator.matches_type(object, type[Any]) is True
+    assert TypeValidator.matches_type(1, type[Any]) is False
+    assert TypeValidator.matches_type("value", type[Any]) is False
 
 
 def test_matches_type_rejects_annotations_unusable_with_isinstance():

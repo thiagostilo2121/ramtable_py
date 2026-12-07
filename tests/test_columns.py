@@ -99,6 +99,26 @@ def test_add_column_with_invalid_fill_value_leaves_schema_and_rows_unchanged(
     assert people_table.rows.get_all() == rows_before
 
 
+class _FillValueCorruptsOnCopy:
+    def __deepcopy__(self, memo):
+        return "corrupted"
+
+
+def test_add_column_rejects_fill_value_corrupted_by_deepcopy(people_table):
+    schema_before = people_table.columns.get_all()
+    rows_before = people_table.rows.get_all()
+
+    with pytest.raises(TypeError, match="Copy of fill value"):
+        people_table.columns.add(
+            "value",
+            _FillValueCorruptsOnCopy,
+            fill_value=_FillValueCorruptsOnCopy(),
+        )
+
+    assert people_table.columns.get_all() == schema_before
+    assert people_table.rows.get_all() == rows_before
+
+
 def test_add_column_deep_copies_mutable_fill_value_per_row():
     table = Table("items", {"id": int})
     table.rows.insert({"id": 1})

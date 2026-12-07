@@ -3,31 +3,8 @@
 RAMTable stores typed rows in memory. You declare a schema, and the table
 validates every value you insert or update. It has no runtime dependencies.
 Data lives as long as the process: RAMTable executes no SQL and writes
-nothing to disk.
-
-## Where it fits
-
-Use RAMTable when a plain `list` or `dict` lacks structure and a persistent
-database is more than you need:
-
-| Capability | Plain `list` / `dict` | RAMTable | SQL database |
-|---|:---:|:---:|:---:|
-| Schema with declared types | No | Yes | Yes |
-| Rows validated on write | No | Yes | Yes |
-| Schema changes with data present | manual | Yes | Yes |
-| Query language, indexes, constraints | No | No | Yes |
-| Survives process exit | No | No | Yes |
-| Setup | none | none | server or files |
-
-Typical uses include intermediate results of a multi-step process, temporary
-records staged during a calculation or import, the working set of a
-long-running task, and prototypes that want typed rows before a database
-exists.
-
-For simple collections, use a list or dictionary. If data must survive
-restarts, be shared between processes, or be queried with SQL, use a
-persistence layer. For analysis and vectorized operations, use a data-frame
-library.
+nothing to disk. See [where RAMTable fits](guide/index.md#where-it-fits)
+for a comparison with lists, dictionaries, and SQL databases.
 
 ## Features
 

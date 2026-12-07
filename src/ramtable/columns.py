@@ -37,7 +37,8 @@ class Columns:
             ValueError: If the schema is empty, a name is invalid, or a
                 default names an unknown column.
             TypeError: If a type annotation is unsupported, the defaults are
-                not a mapping, or a default does not match its type.
+                not a mapping, a default does not match its type, or a copy
+                of a default cannot be made or no longer matches.
         """
         if not isinstance(columns, Mapping) or not columns:
             raise ValueError(
@@ -68,7 +69,9 @@ class Columns:
         self._defaults: dict[str, Any] = {}
 
         for name, value in defaults.items():
-            self._defaults[name] = self._copy_default(name, value)
+            self._defaults[name] = self._copy_default(
+                name, value, self._columns[name]
+            )
 
     @staticmethod
     def _validate_default(
@@ -84,15 +87,27 @@ class Columns:
             )
 
     @staticmethod
-    def _copy_default(name: str, value: Any) -> Any:
-        """Return a deep copy of a default or raise a descriptive error."""
+    def _copy_default(
+        name: str,
+        value: Any,
+        column_type: Any,
+    ) -> Any:
+        """Return a validated deep copy of a default value."""
         try:
-            return deepcopy(value)
+            copied = deepcopy(value)
         except Exception as error:
             raise TypeError(
                 f"Default value for column '{name}' "
                 "cannot be deep-copied."
             ) from error
+
+        if not TypeValidator.matches_type(copied, column_type):
+            raise TypeError(
+                f"Copy of default value for column '{name}' does not "
+                f"match {column_type!r}."
+            )
+
+        return copied
 
     @staticmethod
     def _validate_name(name: str) -> None:
@@ -145,8 +160,8 @@ class Columns:
         Raises:
             ValueError: If the name is empty, already exists, or a required
                 fill value is missing.
-            TypeError: If the type, fill value, or default is invalid, or a
-                value cannot be deep-copied.
+            TypeError: If the type, fill value, or default is invalid, a
+                value cannot be deep-copied, or a copy no longer matches.
         """
 
         self._validate_name(name)
@@ -173,7 +188,9 @@ class Columns:
 
         if default is not _MISSING:
             self._validate_default(name, default, column_type)
-            default_copy = self._copy_default(name, default)
+            default_copy = self._copy_default(
+                name, default, column_type
+            )
 
         # Prepare all fill values before changing the table.
         # This prevents partial updates if copying fails.
@@ -187,6 +204,15 @@ class Columns:
                 raise TypeError(
                     "Fill value cannot be deep-copied."
                 ) from error
+
+            if not all(
+                TypeValidator.matches_type(value, column_type)
+                for value in fill_values
+            ):
+                raise TypeError(
+                    "Copy of fill value does not match "
+                    f"{column_type!r}."
+                )
 
             for row, value in zip(
                 self._rows_storage, fill_values, strict=True
@@ -280,15 +306,17 @@ class Columns:
 
         Raises:
             ValueError: If the column does not exist.
-            TypeError: If the value does not match the column type or cannot
-                be deep-copied.
+            TypeError: If the value does not match the column type, cannot
+                be deep-copied, or its copy does not match.
         """
 
         if name not in self._columns:
             raise ValueError(f"Column '{name}' does not exist.")
 
         self._validate_default(name, value, self._columns[name])
-        copied = self._copy_default(name, value)
+        copied = self._copy_default(
+            name, value, self._columns[name]
+        )
         self._defaults[name] = copied
 
     def remove_default(self, name: str) -> None:
@@ -315,7 +343,8 @@ class Columns:
 
         Raises:
             ValueError: If the column does not exist or has no default.
-            TypeError: If the stored default cannot be deep-copied.
+            TypeError: If the stored default cannot be deep-copied or its
+                copy does not match the column type.
         """
 
         if name not in self._columns:
@@ -326,7 +355,9 @@ class Columns:
                 f"Column '{name}' does not have a default value."
             )
 
-        return self._copy_default(name, self._defaults[name])
+        return self._copy_default(
+            name, self._defaults[name], self._columns[name]
+        )
 
     def get_defaults(self) -> dict[str, Any]:
         """Return deep copies of every insert default.
@@ -335,11 +366,12 @@ class Columns:
             New dictionary mapping column names to default values.
 
         Raises:
-            TypeError: If a stored default cannot be deep-copied.
+            TypeError: If a stored default cannot be deep-copied or a copy
+                does not match its column type.
         """
 
         return {
-            name: self._copy_default(name, value)
+            name: self._copy_default(name, value, self._columns[name])
             for name, value in self._defaults.items()
         }
 
@@ -353,7 +385,7 @@ class Columns:
     ) -> dict[str, Any]:
         """Return deep copies of defaults for columns not in ``provided``."""
         return {
-            name: self._copy_default(name, value)
+            name: self._copy_default(name, value, self._columns[name])
             for name, value in self._defaults.items()
             if name not in provided
         }

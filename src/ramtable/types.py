@@ -82,9 +82,8 @@ class TypeValidator:
             return all(cls.is_supported_type(arg) for arg in args)
 
         if origin is type:
-            return (
-                len(args) == 1
-                and isinstance(args[0], type)
+            return len(args) == 1 and (
+                args[0] is Any or isinstance(args[0], type)
             )
 
         return False
@@ -203,6 +202,9 @@ class TypeValidator:
         if origin is type:
             if not isinstance(value, type):
                 return False
+
+            if args[0] is Any:
+                return True
 
             try:
                 return issubclass(value, args[0])
